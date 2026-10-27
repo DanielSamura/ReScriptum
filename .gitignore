@@ -1,0 +1,49 @@
+# ReScriptum - repository root .gitignore
+# The Unity project lives in ReScriptum_Unity/, so every Unity rule is prefixed with it.
+
+# --- Unity generated folders ---
+ReScriptum_Unity/[Ll]ibrary/
+ReScriptum_Unity/[Tt]emp/
+ReScriptum_Unity/[Oo]bj/
+ReScriptum_Unity/[Bb]uild/
+ReScriptum_Unity/[Bb]uilds/
+ReScriptum_Unity/[Ll]ogs/
+ReScriptum_Unity/[Uu]ser[Ss]ettings/
+ReScriptum_Unity/[Mm]emoryCaptures/
+ReScriptum_Unity/[Rr]ecordings/
+
+# --- IDE / generated project files ---
+ReScriptum_Unity/.vs/
+ReScriptum_Unity/.vscode/
+ReScriptum_Unity/.idea/
+ReScriptum_Unity/*.csproj
+ReScriptum_Unity/*.unityproj
+ReScriptum_Unity/*.sln
+ReScriptum_Unity/*.suo
+ReScriptum_Unity/*.user
+ReScriptum_Unity/*.userprefs
+ReScriptum_Unity/*.pidb
+ReScriptum_Unity/*.booproj
+
+# --- Crash and profiler leftovers ---
+ReScriptum_Unity/sysinfo.txt
+ReScriptum_Unity/crashlytics-build.properties
+ReScriptum_Unity/*.pdb
+ReScriptum_Unity/*.mdb
+ReScriptum_Unity/*.apk
+ReScriptum_Unity/*.aab
+
+# --- Playable builds live outside Git ---
+/builds/*
+!/builds/.gitkeep
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Krita / Blender backups ---
+*.kra~
+*.blend1
+*.blend2
+*.autosave
