@@ -1,0 +1,76 @@
+using System;
+using UnityEngine;
+
+namespace ReScriptum.Combat
+{
+    /// <summary>
+    /// Hit points for any object. Put it on the same object as the collider that should be hit.
+    /// It only keeps the numbers and announces what happened through events;
+    /// what a death or a hit LOOKS like is handled by other scripts that subscribe to them.
+    /// </summary>
+    public class Health : MonoBehaviour, IDamageable
+    {
+        [Header("Health")]
+        [SerializeField, Min(1)] private int maxHealth = 30;
+
+        [Tooltip("Seconds after a hit during which further hits are ignored. 0 = none.")]
+        [SerializeField, Min(0f)] private float invulnerabilityTime = 0f;
+
+        [Header("Debug")]
+        [SerializeField] private bool logDamage;
+
+        public int Current { get; private set; }
+        public int Max => maxHealth;
+        public bool IsDead { get; private set; }
+
+        /// <summary>Raised after damage was applied (also for the killing hit).</summary>
+        public event Action<DamageInfo> Damaged;
+
+        /// <summary>Raised once when health reaches 0.</summary>
+        public event Action Died;
+
+        /// <summary>Raised on every change: (current, max). For health bars.</summary>
+        public event Action<int, int> HealthChanged;
+
+        private float invulnerableUntil;
+
+        private void Awake()
+        {
+            Current = maxHealth;
+        }
+
+        public void TakeDamage(DamageInfo info)
+        {
+            if (IsDead || Time.time < invulnerableUntil)
+            {
+                return;
+            }
+
+            Current = Mathf.Max(0, Current - info.Amount);
+            invulnerableUntil = Time.time + invulnerabilityTime;
+
+            if (logDamage)
+            {
+                Debug.Log($"[Health] {name} took {info.Amount} damage, {Current}/{maxHealth} left");
+            }
+
+            Damaged?.Invoke(info);
+            HealthChanged?.Invoke(Current, maxHealth);
+
+            if (Current == 0)
+            {
+                IsDead = true;
+                Died?.Invoke();
+            }
+        }
+
+        /// <summary>Restores full health and brings a dead object back to life.</summary>
+        public void ResetHealth()
+        {
+            Current = maxHealth;
+            IsDead = false;
+            invulnerableUntil = 0f;
+            HealthChanged?.Invoke(Current, maxHealth);
+        }
+    }
+}

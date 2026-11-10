@@ -67,6 +67,7 @@ namespace ReScriptum.Player
         private Rigidbody2D body;
         private PlayerInputReader input;
         private GroundSensor groundSensor;
+        private PlayerCrouch crouch; // optional: movement works without it
         private Vector3 startScale;
 
         private float coyoteCounter;
@@ -78,6 +79,7 @@ namespace ReScriptum.Player
             body = GetComponent<Rigidbody2D>();
             input = GetComponent<PlayerInputReader>();
             groundSensor = GetComponent<GroundSensor>();
+            crouch = GetComponent<PlayerCrouch>();
             startScale = transform.localScale;
 
             // Physics settings are set here so fewer things must be set by hand in the Inspector.
@@ -126,16 +128,26 @@ namespace ReScriptum.Player
             jumpBufferCounter -= dt;
 
             // Horizontal movement
-            float targetSpeed = HorizontalInput * maxSpeed;
-            float rate = Mathf.Abs(targetSpeed) > 0.01f ? groundAcceleration : groundDeceleration;
-            if (!IsGrounded)
+            if (crouch != null && crouch.IsSliding)
             {
-                rate *= airControl;
+                // A slide drives the speed by itself until it ends.
+                velocity.x = crouch.SlideVelocityX;
             }
-            velocity.x = Mathf.MoveTowards(velocity.x, targetSpeed, rate * dt);
+            else
+            {
+                float speedMultiplier = crouch != null ? crouch.SpeedMultiplier : 1f;
+                float targetSpeed = HorizontalInput * maxSpeed * speedMultiplier;
+                float rate = Mathf.Abs(targetSpeed) > 0.01f ? groundAcceleration : groundDeceleration;
+                if (!IsGrounded)
+                {
+                    rate *= airControl;
+                }
+                velocity.x = Mathf.MoveTowards(velocity.x, targetSpeed, rate * dt);
+            }
 
             // Jump: needs a remembered press AND (ground or coyote time)
-            if (jumpBufferCounter > 0f && coyoteCounter > 0f)
+            bool canJump = crouch == null || crouch.CanJump;
+            if (canJump && jumpBufferCounter > 0f && coyoteCounter > 0f)
             {
                 velocity.y = Mathf.Sqrt(2f * Mathf.Abs(Physics2D.gravity.y) * gravityScale * jumpHeight);
                 jumpBufferCounter = 0f;
@@ -183,6 +195,11 @@ namespace ReScriptum.Player
 
         private void UpdateFacing()
         {
+            if (crouch != null && crouch.IsSliding)
+            {
+                return;
+            }
+
             float horizontal = HorizontalInput;
             if (horizontal == 0f)
             {
