@@ -23,6 +23,12 @@ namespace ReScriptum.Combat
         public int Max => maxHealth;
         public bool IsDead { get; private set; }
 
+        /// <summary>
+        /// While true, every hit is ignored. Meant to be switched on and off by one system at a time
+        /// (the dodge now; slide or cutscenes later would need a counter instead of a plain switch).
+        /// </summary>
+        public bool IsInvulnerable { get; set; }
+
         /// <summary>Raised after damage was applied (also for the killing hit).</summary>
         public event Action<DamageInfo> Damaged;
 
@@ -41,7 +47,7 @@ namespace ReScriptum.Combat
 
         public void TakeDamage(DamageInfo info)
         {
-            if (IsDead || Time.time < invulnerableUntil)
+            if (IsDead || IsInvulnerable || Time.time < invulnerableUntil)
             {
                 return;
             }

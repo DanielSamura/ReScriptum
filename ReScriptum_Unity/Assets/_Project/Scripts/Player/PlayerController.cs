@@ -5,7 +5,7 @@ namespace ReScriptum.Player
     /// <summary>
     /// Movement of the player character: run, jump, fall.
     /// Reads input from PlayerInputReader and ground state from GroundSensor.
-    /// Not here yet (separate steps): dodge, attack, damage, drop through platforms.
+    /// Not here yet: dropping through thin platforms (Down + Jump), air dodge.
     ///
     /// Uses Rigidbody2D.linearVelocity (Unity 6). If the compiler says it does not exist,
     /// the project is on an older Unity version and the line must be changed.
@@ -32,6 +32,9 @@ namespace ReScriptum.Player
         [Tooltip("Horizontal input smaller than this is ignored. Above it the character runs at full speed, " +
                  "so holding W or S together with A or D does not slow the run down.")]
         [SerializeField, Range(0.05f, 0.9f)] private float horizontalDeadZone = 0.3f;
+
+        [Tooltip("How fast the knockback speed fades out while stunned (units per second squared).")]
+        [SerializeField, Min(0f)] private float stunDeceleration = 20f;
 
         [Header("Jump")]
         [Tooltip("Height of a full jump in units (a tall platform is out of reach if it is higher).")]
@@ -68,6 +71,8 @@ namespace ReScriptum.Player
         private PlayerInputReader input;
         private GroundSensor groundSensor;
         private PlayerCrouch crouch; // optional: movement works without it
+        private PlayerHurt hurt;     // optional: knockback and stun
+        private PlayerDodge dodge;   // optional: dodge dash
         private Vector3 startScale;
 
         private float coyoteCounter;
@@ -80,6 +85,8 @@ namespace ReScriptum.Player
             input = GetComponent<PlayerInputReader>();
             groundSensor = GetComponent<GroundSensor>();
             crouch = GetComponent<PlayerCrouch>();
+            hurt = GetComponent<PlayerHurt>();
+            dodge = GetComponent<PlayerDodge>();
             startScale = transform.localScale;
 
             // Physics settings are set here so fewer things must be set by hand in the Inspector.
@@ -128,7 +135,17 @@ namespace ReScriptum.Player
             jumpBufferCounter -= dt;
 
             // Horizontal movement
-            if (crouch != null && crouch.IsSliding)
+            if (hurt != null && hurt.IsStunned)
+            {
+                // Knockback: input is ignored and the push fades out.
+                velocity.x = Mathf.MoveTowards(velocity.x, 0f, stunDeceleration * dt);
+            }
+            else if (dodge != null && dodge.IsDodging)
+            {
+                // A dodge drives the speed by itself until it ends.
+                velocity.x = dodge.DodgeVelocityX;
+            }
+            else if (crouch != null && crouch.IsSliding)
             {
                 // A slide drives the speed by itself until it ends.
                 velocity.x = crouch.SlideVelocityX;
@@ -146,7 +163,9 @@ namespace ReScriptum.Player
             }
 
             // Jump: needs a remembered press AND (ground or coyote time)
-            bool canJump = crouch == null || crouch.CanJump;
+            bool canJump = (crouch == null || crouch.CanJump)
+                           && (hurt == null || !hurt.IsStunned)
+                           && (dodge == null || !dodge.IsDodging);
             if (canJump && jumpBufferCounter > 0f && coyoteCounter > 0f)
             {
                 velocity.y = Mathf.Sqrt(2f * Mathf.Abs(Physics2D.gravity.y) * gravityScale * jumpHeight);
@@ -195,7 +214,10 @@ namespace ReScriptum.Player
 
         private void UpdateFacing()
         {
-            if (crouch != null && crouch.IsSliding)
+            bool facingLocked = (crouch != null && crouch.IsSliding)
+                                || (hurt != null && hurt.IsStunned)
+                                || (dodge != null && dodge.IsDodging);
+            if (facingLocked)
             {
                 return;
             }

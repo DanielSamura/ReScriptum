@@ -55,6 +55,8 @@ namespace ReScriptum.Player
         [SerializeField] private GameObject attackVisual;
 
         private PlayerInputReader input;
+        private PlayerHurt hurt;   // optional: a hit interrupts the swing
+        private PlayerDodge dodge; // optional: a dodge cancels the swing
         private Phase phase = Phase.Idle;
         private float phaseTimer;
         private float bufferCounter;
@@ -66,6 +68,8 @@ namespace ReScriptum.Player
         private void Awake()
         {
             input = GetComponent<PlayerInputReader>();
+            hurt = GetComponent<PlayerHurt>();
+            dodge = GetComponent<PlayerDodge>();
 
             if (attackVisual != null)
             {
@@ -94,6 +98,17 @@ namespace ReScriptum.Player
 
         private void Update()
         {
+            if ((hurt != null && hurt.IsStunned) || (dodge != null && dodge.IsDodging))
+            {
+                // A hit, death or dodge interrupts the swing and forgets remembered presses.
+                bufferCounter = 0f;
+                if (phase != Phase.Idle)
+                {
+                    EnterPhase(Phase.Idle);
+                }
+                return;
+            }
+
             float dt = Time.deltaTime;
             bufferCounter = Mathf.Max(0f, bufferCounter - dt);
 
