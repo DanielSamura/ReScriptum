@@ -62,6 +62,9 @@ namespace ReScriptum.Player
         private float bufferCounter;
         private readonly HashSet<IDamageable> hitThisSwing = new HashSet<IDamageable>();
 
+        /// <summary>Raised when a swing hits a target. Used for hit-stop, screen shake and similar feedback.</summary>
+        public event System.Action<IDamageable> HitLanded;
+
         /// <summary>1 = facing right, -1 = facing left. PlayerController flips the object's X scale.</summary>
         private int Facing => transform.localScale.x < 0f ? -1 : 1;
 
@@ -197,6 +200,7 @@ namespace ReScriptum.Player
 
                 var info = new DamageInfo(damage, new Vector2(Facing, 0f), knockbackForce, gameObject);
                 target.TakeDamage(info);
+                HitLanded?.Invoke(target);
             }
         }
 
