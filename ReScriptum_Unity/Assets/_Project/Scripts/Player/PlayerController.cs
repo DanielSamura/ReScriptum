@@ -73,6 +73,7 @@ namespace ReScriptum.Player
         private PlayerCrouch crouch; // optional: movement works without it
         private PlayerHurt hurt;     // optional: knockback and stun
         private PlayerDodge dodge;   // optional: dodge dash
+        private PlayerBlock block;   // optional: block and parry
         private Vector3 startScale;
 
         private float coyoteCounter;
@@ -87,6 +88,7 @@ namespace ReScriptum.Player
             crouch = GetComponent<PlayerCrouch>();
             hurt = GetComponent<PlayerHurt>();
             dodge = GetComponent<PlayerDodge>();
+            block = GetComponent<PlayerBlock>();
             startScale = transform.localScale;
 
             // Physics settings are set here so fewer things must be set by hand in the Inspector.
@@ -152,7 +154,8 @@ namespace ReScriptum.Player
             }
             else
             {
-                float speedMultiplier = crouch != null ? crouch.SpeedMultiplier : 1f;
+                float speedMultiplier = (crouch != null ? crouch.SpeedMultiplier : 1f)
+                                        * (block != null ? block.SpeedMultiplier : 1f);
                 float targetSpeed = HorizontalInput * maxSpeed * speedMultiplier;
                 float rate = Mathf.Abs(targetSpeed) > 0.01f ? groundAcceleration : groundDeceleration;
                 if (!IsGrounded)
@@ -165,7 +168,8 @@ namespace ReScriptum.Player
             // Jump: needs a remembered press AND (ground or coyote time)
             bool canJump = (crouch == null || crouch.CanJump)
                            && (hurt == null || !hurt.IsStunned)
-                           && (dodge == null || !dodge.IsDodging);
+                           && (dodge == null || !dodge.IsDodging)
+                           && (block == null || !block.IsBlocking);
             if (canJump && jumpBufferCounter > 0f && coyoteCounter > 0f)
             {
                 velocity.y = Mathf.Sqrt(2f * Mathf.Abs(Physics2D.gravity.y) * gravityScale * jumpHeight);

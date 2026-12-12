@@ -11,6 +11,8 @@ namespace ReScriptum.Enemies
     /// A hit pushes it back and interrupts whatever it was doing (Stagger).
     /// When its health runs out it disappears and respawns at its start point (handy for testing).
     ///
+    /// Parry: when the player parries its attack it is stunned for a long time, an opening for a counter-attack.
+    ///
     /// Reaching a higher platform: if the player is above and there is a ceiling over the enemy, it first walks out
     /// from under it (to the nearest side with free space) and only then jumps.
     ///
@@ -27,7 +29,7 @@ namespace ReScriptum.Enemies
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(CapsuleCollider2D))]
     [RequireComponent(typeof(Health))]
-    public class EnemyController : MonoBehaviour
+    public class EnemyController : MonoBehaviour, IParryable
     {
         // Horizontal distance at which the enemy counts as having reached the last known position.
         private const float ArriveDistance = 0.4f;
@@ -148,6 +150,12 @@ namespace ReScriptum.Enemies
 
         [SerializeField, Min(0.5f)] private float respawnDelay = 3f;
 
+        [Tooltip("How long the enemy is stunned after the player parries its attack. This is the counter-attack window.")]
+        [SerializeField, Min(0.2f)] private float parryStaggerTime = 1f;
+
+        [Tooltip("Colour of the enemy while it is stunned by a parry.")]
+        [SerializeField] private Color parryColor = new Color(0.3f, 0.9f, 1f, 1f);
+
         [Header("Feedback")]
         [Tooltip("Sprite that changes colour. If empty, the first SpriteRenderer in the children is used.")]
         [SerializeField] private SpriteRenderer sprite;
@@ -168,6 +176,7 @@ namespace ReScriptum.Enemies
         private int patrolDirection = 1;
         private float turnPauseTimer;
         private bool hitThisStrike;
+        private bool parried;
         private Color baseColor = Color.white;
         private Coroutine flashRoutine;
 
@@ -467,6 +476,11 @@ namespace ReScriptum.Enemies
         {
             state = next;
 
+            if (next != State.Stagger)
+            {
+                parried = false;
+            }
+
             switch (next)
             {
                 case State.Windup:
@@ -759,7 +773,13 @@ namespace ReScriptum.Enemies
 
             float directionX = Mathf.Abs(info.Direction.x) > 0.01f ? Mathf.Sign(info.Direction.x) : -Facing;
             body.linearVelocity = new Vector2(directionX * info.KnockbackForce, knockbackLift);
-            EnterState(State.Stagger);
+
+            // A hit during a parry stun pushes the enemy but must not shorten the stun.
+            bool keepParryStun = state == State.Stagger && parried;
+            if (!keepParryStun)
+            {
+                EnterState(State.Stagger);
+            }
 
             if (sprite != null && isActiveAndEnabled)
             {
@@ -769,6 +789,21 @@ namespace ReScriptum.Enemies
                 }
                 flashRoutine = StartCoroutine(FlashRoutine());
             }
+        }
+
+        /// <summary>The player parried this enemy's attack: push it back a little and stun it for a long time.</summary>
+        public void OnParried(DamageInfo attack)
+        {
+            if (state == State.Dead)
+            {
+                return;
+            }
+
+            body.linearVelocity = new Vector2(-Facing * 3f, 0f);
+            EnterState(State.Stagger);
+            stateTimer = parryStaggerTime;
+            parried = true;
+            ApplyStateColor();
         }
 
         private void OnDied()
@@ -903,6 +938,9 @@ namespace ReScriptum.Enemies
                     break;
                 case State.Strike:
                     sprite.color = strikeColor;
+                    break;
+                case State.Stagger:
+                    sprite.color = parried ? parryColor : baseColor;
                     break;
                 default:
                     sprite.color = baseColor;

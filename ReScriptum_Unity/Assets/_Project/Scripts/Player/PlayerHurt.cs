@@ -89,6 +89,14 @@ namespace ReScriptum.Player
         private void OnDamaged(DamageInfo info)
         {
             float directionX = Mathf.Abs(info.Direction.x) > 0.01f ? Mathf.Sign(info.Direction.x) : 0f;
+
+            if (info.Blocked)
+            {
+                // A blocked hit only nudges her: no lift, no stun, no flash. She keeps her guard up.
+                body.linearVelocity = new Vector2(directionX * info.KnockbackForce, body.linearVelocity.y);
+                return;
+            }
+
             body.linearVelocity = new Vector2(directionX * info.KnockbackForce, knockbackLift);
             stunTimer = stunTime;
 

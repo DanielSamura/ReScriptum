@@ -17,15 +17,25 @@ namespace ReScriptum.Combat
         /// <summary>How hard the target is pushed. Used by enemies and the player later; 0 = no push.</summary>
         public readonly float KnockbackForce;
 
-        /// <summary>Who dealt the hit. Can be used to avoid friendly fire.</summary>
+        /// <summary>Who dealt the hit. Can be used to avoid friendly fire and to find out who to stun after a parry.</summary>
         public readonly GameObject Source;
 
-        public DamageInfo(int amount, Vector2 direction, float knockbackForce, GameObject source)
+        /// <summary>True when the target blocked this hit. The amount and push are already reduced.</summary>
+        public readonly bool Blocked;
+
+        public DamageInfo(int amount, Vector2 direction, float knockbackForce, GameObject source, bool blocked = false)
         {
             Amount = amount;
             Direction = direction;
             KnockbackForce = knockbackForce;
             Source = source;
+            Blocked = blocked;
+        }
+
+        /// <summary>A copy of this hit as it looks after a block: weaker, with a smaller push, marked as blocked.</summary>
+        public DamageInfo AsBlocked(int newAmount, float newKnockbackForce)
+        {
+            return new DamageInfo(newAmount, Direction, newKnockbackForce, Source, true);
         }
     }
 }

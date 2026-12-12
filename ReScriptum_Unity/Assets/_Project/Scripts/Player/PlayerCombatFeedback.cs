@@ -7,9 +7,10 @@ namespace ReScriptum.Player
 {
     /// <summary>
     /// Makes hits feel heavy: a brief freeze (hit-stop) and a screen shake.
-    ///  - When Eleanor hits something: a very short freeze and a light shake.
+    ///  - When Eleanor hits something: a very short freeze and a light shake (stronger for the combo finisher).
     ///  - When Eleanor is hit: a longer freeze and a stronger shake.
-    /// It only listens to events (PlayerAttack.HitLanded and Health.Damaged), so the combat scripts
+    ///  - When she parries: a clear, sharp freeze and shake, so the moment feels earned.
+    /// It only listens to events (PlayerAttack.HitLanded, Health.Damaged, PlayerBlock.Parried), so the combat scripts
     /// do not know about it. Set any value to 0 to switch that part off.
     ///
     /// Hit-stop slows the game by changing Time.timeScale for a moment. If a pause menu changes the
@@ -25,10 +26,20 @@ namespace ReScriptum.Player
         [SerializeField, Min(0f)] private float shakeOnHit = 0.08f;
         [SerializeField, Min(0f)] private float shakeOnHitTime = 0.1f;
 
+        [Header("When the combo finisher lands")]
+        [SerializeField, Min(0f)] private float hitStopOnFinisher = 0.1f;
+        [SerializeField, Min(0f)] private float shakeOnFinisher = 0.18f;
+        [SerializeField, Min(0f)] private float shakeOnFinisherTime = 0.15f;
+
         [Header("When Eleanor is hit")]
         [SerializeField, Min(0f)] private float hitStopOnHurt = 0.1f;
         [SerializeField, Min(0f)] private float shakeOnHurt = 0.2f;
         [SerializeField, Min(0f)] private float shakeOnHurtTime = 0.2f;
+
+        [Header("When Eleanor parries")]
+        [SerializeField, Min(0f)] private float hitStopOnParry = 0.14f;
+        [SerializeField, Min(0f)] private float shakeOnParry = 0.15f;
+        [SerializeField, Min(0f)] private float shakeOnParryTime = 0.15f;
 
         [Header("Hit-stop")]
         [Tooltip("Game speed during the freeze. 0 = full stop, 0.05 = almost stopped.")]
@@ -40,6 +51,7 @@ namespace ReScriptum.Player
 
         private PlayerAttack attack;
         private Health health;
+        private PlayerBlock block; // optional
         private Coroutine hitStopRoutine;
         private float hitStopEnd;
 
@@ -47,6 +59,7 @@ namespace ReScriptum.Player
         {
             attack = GetComponent<PlayerAttack>();
             health = GetComponent<Health>();
+            block = GetComponent<PlayerBlock>();
         }
 
         private void Start()
@@ -66,12 +79,22 @@ namespace ReScriptum.Player
         {
             attack.HitLanded += OnHitLanded;
             health.Damaged += OnDamaged;
+
+            if (block != null)
+            {
+                block.Parried += OnParried;
+            }
         }
 
         private void OnDisable()
         {
             attack.HitLanded -= OnHitLanded;
             health.Damaged -= OnDamaged;
+
+            if (block != null)
+            {
+                block.Parried -= OnParried;
+            }
 
             // Never leave the game frozen if this object is switched off in the middle of a hit-stop.
             if (hitStopRoutine != null)
@@ -84,14 +107,28 @@ namespace ReScriptum.Player
 
         private void OnHitLanded(IDamageable target)
         {
-            RequestHitStop(hitStopOnHit);
-            Shake(shakeOnHit, shakeOnHitTime);
+            if (attack.LastHitWasFinisher)
+            {
+                RequestHitStop(hitStopOnFinisher);
+                Shake(shakeOnFinisher, shakeOnFinisherTime);
+            }
+            else
+            {
+                RequestHitStop(hitStopOnHit);
+                Shake(shakeOnHit, shakeOnHitTime);
+            }
         }
 
         private void OnDamaged(DamageInfo info)
         {
             RequestHitStop(hitStopOnHurt);
             Shake(shakeOnHurt, shakeOnHurtTime);
+        }
+
+        private void OnParried()
+        {
+            RequestHitStop(hitStopOnParry);
+            Shake(shakeOnParry, shakeOnParryTime);
         }
 
         private void Shake(float amplitude, float duration)

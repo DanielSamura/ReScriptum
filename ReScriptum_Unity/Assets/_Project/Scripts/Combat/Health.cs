@@ -29,6 +29,13 @@ namespace ReScriptum.Combat
         /// </summary>
         public bool IsInvulnerable { get; set; }
 
+        /// <summary>
+        /// Optional hook that can change or cancel a hit before it is applied. It receives the hit and returns
+        /// the hit that should really land; returning an Amount of 0 or less cancels it completely.
+        /// Used by blocking and parrying. Only one system can use it at a time.
+        /// </summary>
+        public Func<DamageInfo, DamageInfo> IncomingDamageFilter { get; set; }
+
         /// <summary>Raised after damage was applied (also for the killing hit).</summary>
         public event Action<DamageInfo> Damaged;
 
@@ -50,6 +57,15 @@ namespace ReScriptum.Combat
             if (IsDead || IsInvulnerable || Time.time < invulnerableUntil)
             {
                 return;
+            }
+
+            if (IncomingDamageFilter != null)
+            {
+                info = IncomingDamageFilter(info);
+                if (info.Amount <= 0)
+                {
+                    return;
+                }
             }
 
             Current = Mathf.Max(0, Current - info.Amount);
