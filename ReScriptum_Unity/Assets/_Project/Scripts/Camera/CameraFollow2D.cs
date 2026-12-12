@@ -1,4 +1,5 @@
 using UnityEngine;
+using ReScriptum.Core;
 
 namespace ReScriptum.Cameras
 {
@@ -102,6 +103,9 @@ namespace ReScriptum.Cameras
         /// </summary>
         public void Shake(float amplitude, float duration)
         {
+            // The player's Screen shake setting scales (or switches off) every shake.
+            amplitude *= GameSettings.ScreenShakeScale;
+
             if (amplitude <= 0f || duration <= 0f)
             {
                 return;

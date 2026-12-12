@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using ReScriptum.Cameras;
 using ReScriptum.Combat;
+using ReScriptum.Core;
 
 namespace ReScriptum.Player
 {
@@ -13,8 +14,8 @@ namespace ReScriptum.Player
     /// It only listens to events (PlayerAttack.HitLanded, Health.Damaged, PlayerBlock.Parried), so the combat scripts
     /// do not know about it. Set any value to 0 to switch that part off.
     ///
-    /// Hit-stop slows the game by changing Time.timeScale for a moment. If a pause menu changes the
-    /// time scale later, the two must be made to cooperate.
+    /// Hit-stop slows the game by changing Time.timeScale for a moment. It cooperates with the pause menu
+    /// through GameState, so a freeze never un-pauses the game. The Hit-stop option in the settings switches it off.
     /// </summary>
     [RequireComponent(typeof(PlayerAttack))]
     [RequireComponent(typeof(Health))]
@@ -101,7 +102,7 @@ namespace ReScriptum.Player
             {
                 StopCoroutine(hitStopRoutine);
                 hitStopRoutine = null;
-                Time.timeScale = 1f;
+                Time.timeScale = GameState.IsPaused ? 0f : 1f;
             }
         }
 
@@ -142,7 +143,7 @@ namespace ReScriptum.Player
         /// <summary>Starts a freeze, or extends the one that is already running. Uses real time, not game time.</summary>
         private void RequestHitStop(float duration)
         {
-            if (duration <= 0f)
+            if (duration <= 0f || !GameSettings.HitStopEnabled || GameState.IsPaused)
             {
                 return;
             }
@@ -164,7 +165,8 @@ namespace ReScriptum.Player
                 yield return null;
             }
 
-            Time.timeScale = 1f;
+            // If the game was paused during the freeze, it must stay paused.
+            Time.timeScale = GameState.IsPaused ? 0f : 1f;
             hitStopRoutine = null;
         }
     }
