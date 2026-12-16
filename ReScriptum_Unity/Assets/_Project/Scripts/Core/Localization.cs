@@ -100,6 +100,45 @@ namespace ReScriptum.Core
             { "shake.normal", new[] { "Звичайна", "Normal" } },
             { "shake.high", new[] { "Сильна", "High" } },
 
+            // Boss (placeholder name for the test boss, not a canon name)
+            { "boss.placeholder", new[] { "Офіцер Пекла (тест)", "Hell Officer (test)" } },
+
+            // Weapons (placeholder names: these are test weapons, not final items of the story)
+            { "weapon.label", new[] { "Зброя", "Weapon" } },
+            { "weapon.sword", new[] { "Меч (заглушка)", "Sword (placeholder)" } },
+            { "weapon.spear", new[] { "Спис (заглушка)", "Spear (placeholder)" } },
+            { "weapon.dagger", new[] { "Кинджал (заглушка)", "Dagger (placeholder)" } },
+
+            // Level
+            { "level.complete", new[] { "РІВЕНЬ ПРОЙДЕНО", "LEVEL COMPLETE" } },
+            { "level.time", new[] { "Час", "Time" } },
+            { "level.enemies", new[] { "Переможено ворогів", "Enemies defeated" } },
+            { "level.deaths", new[] { "Смертей", "Deaths" } },
+            { "level.restart", new[] { "Почати знову", "Play again" } },
+            { "level.hint", new[] { "W/S - вибір    Enter - підтвердити", "W/S - select    Enter - confirm" } },
+            { "level.blocked", new[] { "Спершу переможи всіх ворогів.", "Defeat all enemies first." } },
+            { "level.needbuild", new[] { "Щоб перезапустити рівень, додай сцену в Build Profiles (File > Build Profiles).",
+                                          "To restart the level, add the scene in Build Profiles (File > Build Profiles)." } },
+            { "level.hud.enemies", new[] { "Вороги", "Enemies" } },
+
+            // Inventory and items
+            { "inventory.title", new[] { "ІНВЕНТАР", "INVENTORY" } },
+            { "inventory.hint", new[] { "W/S - вибір    Enter - використати    I або Esc - закрити",
+                                         "W/S - select    Enter - use    I or Esc - close" } },
+            { "inventory.empty", new[] { "Порожньо", "Empty" } },
+            { "inventory.equipped", new[] { "Екіпіровано", "Equipped" } },
+            { "inventory.potions", new[] { "Зілля", "Potions" } },
+            { "inventory.healthfull", new[] { "Здоров'я вже повне.", "Health is already full." } },
+            { "inventory.toosoon", new[] { "Зачекай трохи перед наступним зіллям.", "Wait a moment before the next potion." } },
+            { "item.potion.heal", new[] { "Зілля лікування", "Healing potion" } },
+            { "desc.potion.heal", new[] { "Відновлює {0} здоров'я. Швидке використання: H.", "Restores {0} health. Quick use: H." } },
+            { "desc.weapon.sword", new[] { "Збалансована зброя: три швидкі удари, останній сильніший. Тестова зброя.",
+                                            "Balanced weapon: three quick hits, the last one stronger. Test weapon." } },
+            { "desc.weapon.spear", new[] { "Довга й вузька зона удару: б'є здалеку, але повільніше. Два удари. Тестова зброя.",
+                                            "Long, narrow reach: hits from afar, but slower. Two hits. Test weapon." } },
+            { "desc.weapon.dagger", new[] { "Коротка й дуже швидка: чотири слабші удари підряд. Тестова зброя.",
+                                             "Short and very fast: four weaker hits in a row. Test weapon." } },
+
             // Controls screen: label key, then keys text
             { "controls.title", new[] { "КЕРУВАННЯ", "CONTROLS" } },
             { "controls.move", new[] { "Рух", "Move" } },
@@ -116,6 +155,12 @@ namespace ReScriptum.Core
             { "keys.attack", new[] { "ЛКМ", "Left mouse button" } },
             { "controls.block", new[] { "Блок (вчасно - парирування)", "Block (timed - parry)" } },
             { "keys.block", new[] { "ПКМ", "Right mouse button" } },
+            { "controls.weapon", new[] { "Змінити зброю", "Switch weapon" } },
+            { "keys.weapon", new[] { "Tab / RB", "Tab / RB" } },
+            { "controls.potion", new[] { "Випити зілля лікування", "Drink healing potion" } },
+            { "keys.potion", new[] { "H / хрестовина вгору", "H / d-pad up" } },
+            { "controls.inventory", new[] { "Інвентар", "Inventory" } },
+            { "keys.inventory", new[] { "I / Select", "I / Select" } },
             { "controls.gamepad", new[] { "Геймпад", "Gamepad" } },
             { "keys.gamepad", new[] { "стік, A, B, X, LT, Start", "stick, A, B, X, LT, Start" } },
             { "controls.pause", new[] { "Пауза", "Pause" } },

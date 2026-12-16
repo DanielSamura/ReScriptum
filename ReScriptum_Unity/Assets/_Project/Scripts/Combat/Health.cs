@@ -86,6 +86,34 @@ namespace ReScriptum.Combat
             }
         }
 
+        /// <summary>Restores some health (never above the maximum). Does nothing to a dead object: use ResetHealth for that.</summary>
+        public void Heal(int amount)
+        {
+            if (IsDead || amount <= 0 || Current >= maxHealth)
+            {
+                return;
+            }
+
+            Current = Mathf.Min(maxHealth, Current + amount);
+            HealthChanged?.Invoke(Current, maxHealth);
+        }
+
+        /// <summary>
+        /// Kills at once, ignoring invulnerability and damage filters. For pits and other things that must always kill.
+        /// </summary>
+        public void Kill()
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            Current = 0;
+            IsDead = true;
+            HealthChanged?.Invoke(Current, maxHealth);
+            Died?.Invoke();
+        }
+
         /// <summary>Restores full health and brings a dead object back to life.</summary>
         public void ResetHealth()
         {

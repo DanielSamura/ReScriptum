@@ -67,7 +67,7 @@ namespace ReScriptum.Player
         {
             if (cameraFollow == null)
             {
-                cameraFollow = FindFirstObjectByType<CameraFollow2D>();
+                cameraFollow = FindAnyObjectByType<CameraFollow2D>();
             }
 
             if (cameraFollow == null)

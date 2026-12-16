@@ -115,6 +115,32 @@ namespace ReScriptum.Player
         /// <summary>True when the hit that was just reported by HitLanded was the last step of the combo.</summary>
         public bool LastHitWasFinisher { get; private set; }
 
+        /// <summary>
+        /// Replaces the active weapon combo. A weapon cannot safely be changed halfway through a swing, so
+        /// this also clears any in-progress combo and buffered attack input.
+        /// </summary>
+        public void SetCombo(ComboStep[] steps, Color attackColor)
+        {
+            if (steps == null || steps.Length == 0)
+            {
+                Debug.LogWarning($"[PlayerAttack] {name}: tried to equip a weapon without combo steps.", this);
+                return;
+            }
+
+            comboSteps = steps;
+            CancelSwing();
+            LastHitWasFinisher = false;
+
+            if (attackVisual != null)
+            {
+                SpriteRenderer visualSprite = attackVisual.GetComponent<SpriteRenderer>();
+                if (visualSprite != null)
+                {
+                    visualSprite.color = attackColor;
+                }
+            }
+        }
+
         /// <summary>1 = facing right, -1 = facing left. PlayerController flips the object's X scale.</summary>
         private int Facing => transform.localScale.x < 0f ? -1 : 1;
 

@@ -118,7 +118,7 @@ namespace ReScriptum.Menus
         {
             if (playerInput == null)
             {
-                playerInput = FindFirstObjectByType<PlayerInputReader>();
+                playerInput = FindAnyObjectByType<PlayerInputReader>();
             }
 
             if (playerInput != null)
@@ -185,7 +185,11 @@ namespace ReScriptum.Menus
         {
             if (!IsOpen)
             {
-                Open();
+                // Another menu (the inventory) already has the game paused: it closes itself with Esc.
+                if (!GameState.IsPaused)
+                {
+                    Open();
+                }
             }
             else
             {
@@ -320,6 +324,9 @@ namespace ReScriptum.Menus
                     list.Add(MakeInfo("controls.slide", "keys.slide"));
                     list.Add(MakeInfo("controls.attack", "keys.attack"));
                     list.Add(MakeInfo("controls.block", "keys.block"));
+                    list.Add(MakeInfo("controls.weapon", "keys.weapon"));
+                    list.Add(MakeInfo("controls.potion", "keys.potion"));
+                    list.Add(MakeInfo("controls.inventory", "keys.inventory"));
                     list.Add(MakeInfo("controls.pause", "keys.pause"));
                     list.Add(MakeInfo("controls.gamepad", "keys.gamepad"));
                     list.Add(MakeButton("common.back", GoBack));

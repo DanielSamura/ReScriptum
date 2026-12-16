@@ -78,6 +78,12 @@ namespace ReScriptum.Player
             health.Died -= OnDied;
         }
 
+        /// <summary>Sets where she comes back after dying. Used by checkpoints.</summary>
+        public void SetRespawnPoint(Vector3 position)
+        {
+            spawnPosition = position;
+        }
+
         private void FixedUpdate()
         {
             if (stunTimer > 0f)

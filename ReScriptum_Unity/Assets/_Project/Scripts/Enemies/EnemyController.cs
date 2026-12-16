@@ -150,6 +150,9 @@ namespace ReScriptum.Enemies
 
         [SerializeField, Min(0.5f)] private float respawnDelay = 3f;
 
+        [Tooltip("On: the enemy comes back after respawn delay (good for testing). Off: it stays defeated (use this in levels).")]
+        [SerializeField] private bool respawnAfterDeath = true;
+
         [Tooltip("How long the enemy is stunned after the player parries its attack. This is the counter-attack window.")]
         [SerializeField, Min(0.2f)] private float parryStaggerTime = 1f;
 
@@ -841,6 +844,11 @@ namespace ReScriptum.Enemies
             if (sprite != null)
             {
                 sprite.enabled = false;
+            }
+
+            if (!respawnAfterDeath)
+            {
+                yield break;
             }
 
             yield return new WaitForSeconds(respawnDelay);

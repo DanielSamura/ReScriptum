@@ -29,6 +29,9 @@ namespace ReScriptum.Player
         public event Action BlockReleased;
         public event Action InteractPressed;
         public event Action PausePressed;
+        public event Action SwitchWeaponPressed;
+        public event Action InventoryPressed;
+        public event Action UsePotionPressed;
 
         // ---- Polled state: read every frame when needed ----
         /// <summary>Movement on both axes: X = left/right, Y = up/down. Range -1..1.</summary>
@@ -48,6 +51,9 @@ namespace ReScriptum.Player
         private InputAction block;
         private InputAction interact;
         private InputAction pause;
+        private InputAction switchWeapon;
+        private InputAction inventoryAction;
+        private InputAction usePotion;
 
         private void Awake()
         {
@@ -75,6 +81,9 @@ namespace ReScriptum.Player
             heavyAttack.Dispose();
             block.Dispose();
             interact.Dispose();
+            switchWeapon.Dispose();
+            inventoryAction.Dispose();
+            usePotion.Dispose();
             pause.Dispose();
         }
 
@@ -93,6 +102,9 @@ namespace ReScriptum.Player
                 heavyAttack.Enable();
                 block.Enable();
                 interact.Enable();
+                switchWeapon.Enable();
+                inventoryAction.Enable();
+                usePotion.Enable();
             }
             else
             {
@@ -103,19 +115,23 @@ namespace ReScriptum.Player
                 heavyAttack.Disable();
                 block.Disable();
                 interact.Disable();
+                switchWeapon.Disable();
+                inventoryAction.Disable();
+                usePotion.Disable();
             }
         }
 
         private void BuildActions()
         {
             // Move: WASD and arrow keys, or the left stick. Up/down are real axes, not just decoration.
+            // mode=1 (Digital, not normalized): holding W + D gives (1, 1), so holding Up never slows running.
             move = new InputAction("Move", InputActionType.Value);
-            move.AddCompositeBinding("2DVector")
+            move.AddCompositeBinding("2DVector(mode=1)")
                 .With("Up", "<Keyboard>/w")
                 .With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a")
                 .With("Right", "<Keyboard>/d");
-            move.AddCompositeBinding("2DVector")
+            move.AddCompositeBinding("2DVector(mode=1)")
                 .With("Up", "<Keyboard>/upArrow")
                 .With("Down", "<Keyboard>/downArrow")
                 .With("Left", "<Keyboard>/leftArrow")
@@ -133,6 +149,9 @@ namespace ReScriptum.Player
 
             interact = CreateButton("Interact", "<Keyboard>/e", "<Gamepad>/buttonNorth");
             pause = CreateButton("Pause", "<Keyboard>/escape", "<Gamepad>/start");
+            switchWeapon = CreateButton("SwitchWeapon", "<Keyboard>/tab", "<Gamepad>/rightShoulder");
+            inventoryAction = CreateButton("Inventory", "<Keyboard>/i", "<Gamepad>/select");
+            usePotion = CreateButton("UsePotion", "<Keyboard>/h", "<Gamepad>/dpad/up");
 
             // Wire events: 'performed' = button went down, 'canceled' = button released.
             jump.performed += _ => Raise(JumpPressed, "Jump pressed");
@@ -144,6 +163,9 @@ namespace ReScriptum.Player
             block.canceled += _ => Raise(BlockReleased, "Block released");
             interact.performed += _ => Raise(InteractPressed, "Interact pressed");
             pause.performed += _ => Raise(PausePressed, "Pause pressed");
+            switchWeapon.performed += _ => Raise(SwitchWeaponPressed, "Switch weapon pressed");
+            inventoryAction.performed += _ => Raise(InventoryPressed, "Inventory pressed");
+            usePotion.performed += _ => Raise(UsePotionPressed, "Use potion pressed");
         }
 
         private static InputAction CreateButton(string actionName, params string[] bindingPaths)
