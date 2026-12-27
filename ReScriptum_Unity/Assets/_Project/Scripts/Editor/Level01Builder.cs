@@ -7,6 +7,7 @@ using ReScriptum.Items;
 using ReScriptum.Levels;
 using ReScriptum.Menus;
 using ReScriptum.Player;
+using ReScriptum.Verdict;
 
 namespace ReScriptum.EditorTools
 {
@@ -33,6 +34,10 @@ namespace ReScriptum.EditorTools
         private static readonly Color GroundColor = new Color(0.78f, 0.80f, 0.86f, 1f);
         private static readonly Color CeilingColor = new Color(0.45f, 0.48f, 0.58f, 1f);
         private static readonly Color WallColor = new Color(0.30f, 0.33f, 0.42f, 1f);
+        // Кожен ворог отримує власний вирок (asset). Якщо його ще немає, білдер створює його сам
+        // зі стандартними варіантами. Існуючі assets не перезаписуються, тож ваші правки лишаються.
+        private const string VerdictFolder = "Assets/_Project/Data/Verdicts";
+
         private static readonly Color EnemyColor = new Color(0.65f, 0.12f, 0.12f, 1f);
 
         [MenuItem("ReScriptum/Build mini level 01")]
@@ -109,9 +114,10 @@ namespace ReScriptum.EditorTools
             kill.AddComponent<KillZone>();
 
             // ---------- Enemies (they stay defeated, so the level can be finished) ----------
-            Enemy("Enemy_1", parent, sprite, 24f, 0f, enemyLayer, groundLayer, playerLayer);
-            Enemy("Enemy_2", parent, sprite, 39f, 0f, enemyLayer, groundLayer, playerLayer);
-            Enemy("Enemy_3", parent, sprite, 71f, 0.8f, enemyLayer, groundLayer, playerLayer);
+            EnsureVerdictManager();
+            Enemy("Enemy_1", parent, sprite, 24f, 0f, enemyLayer, groundLayer, playerLayer, GetOrCreateVerdict(1));
+            Enemy("Enemy_2", parent, sprite, 39f, 0f, enemyLayer, groundLayer, playerLayer, GetOrCreateVerdict(2));
+            Enemy("Enemy_3", parent, sprite, 71f, 0.8f, enemyLayer, groundLayer, playerLayer, GetOrCreateVerdict(3));
 
             // ---------- Items ----------
             Potion("Potion_Start", parent, sprite, 12f, 0.3f);
@@ -202,7 +208,7 @@ namespace ReScriptum.EditorTools
         }
 
         private static void Enemy(string name, Transform parent, Sprite sprite, float x, float groundTop,
-            int enemyLayer, int groundLayer, int playerLayer)
+            int enemyLayer, int groundLayer, int playerLayer, VerdictData verdict)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -235,6 +241,87 @@ namespace ReScriptum.EditorTools
                 respawn.boolValue = false;
             }
             serialized.ApplyModifiedProperties();
+
+            if (verdict != null)
+            {
+                var target = root.AddComponent<VerdictTarget>();
+                var targetSerialized = new SerializedObject(target);
+                SetObject(targetSerialized, "verdict", verdict);
+                targetSerialized.ApplyModifiedProperties();
+            }
+        }
+
+        // ---------- Verdict ----------
+
+        /// <summary>Менеджер Вироку має бути кореневим об'єктом сцени, а не частиною Level_01.</summary>
+        private static void EnsureVerdictManager()
+        {
+            if (Object.FindAnyObjectByType<VerdictManager>() != null)
+            {
+                return;
+            }
+
+            var managerObject = new GameObject("VerdictManager");
+            managerObject.AddComponent<VerdictManager>();
+            managerObject.AddComponent<VerdictUI>();
+        }
+
+        /// <summary>Завантажує вирок ворога за номером або створює його зі стандартними варіантами.</summary>
+        private static VerdictData GetOrCreateVerdict(int number)
+        {
+            string id = "level01_enemy_" + number;
+            string path = VerdictFolder + "/Verdict_Level01_Enemy_" + number + ".asset";
+
+            var existing = AssetDatabase.LoadAssetAtPath<VerdictData>(path);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            EnsureFolder(VerdictFolder);
+
+            var data = ScriptableObject.CreateInstance<VerdictData>();
+            data.verdictId = id;
+            data.targetId = id;
+            data.targetName = "Переможений ворог";
+            data.situationText = "Ворог вирублений і лежить перед вами. Що ви зробите?";
+            data.options.Add(new VerdictOption
+            {
+                type = VerdictType.Execute, label = "Добити",
+                description = "Жорстоке вбивство.", fate = TargetFate.Dead
+            });
+            data.options.Add(new VerdictOption
+            {
+                type = VerdictType.Judge, label = "Судити",
+                description = "Винести вирок.", fate = TargetFate.Dead
+            });
+            data.options.Add(new VerdictOption
+            {
+                type = VerdictType.Interrogate, label = "Допитати",
+                description = "Дізнатися інформацію.", fate = TargetFate.Unresolved
+            });
+            data.options.Add(new VerdictOption
+            {
+                type = VerdictType.Spare, label = "Пощадити",
+                description = "Залишити живим. Він може повернутися.", fate = TargetFate.Returns
+            });
+
+            AssetDatabase.CreateAsset(data, path);
+            AssetDatabase.SaveAssets();
+            return data;
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
+            string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            string folderName = System.IO.Path.GetFileName(path);
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, folderName);
         }
 
         // ---------- Setting private [SerializeField] fields ----------

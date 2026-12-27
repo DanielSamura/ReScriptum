@@ -770,6 +770,7 @@ GameObject:
   - component: {fileID: 151728789}
   - component: {fileID: 151728788}
   - component: {fileID: 151728787}
+  - component: {fileID: 151728791}
   m_Layer: 6
   m_Name: Enemy_1
   m_TagString: Untagged
@@ -934,6 +935,29 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &151728791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151728785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b04e34b0535224348a4ab07b6c22405a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReScriptum.Verdict.VerdictTarget
+  verdict: {fileID: 11400000, guid: 267fa53ac8d6d664abc1a6ecbcf50a04, type: 2}
+  trigger: 0
+  returnEncounter: 0
+  missionId: 
+  verdictEffect: 1
+  sprite: {fileID: 0}
+  pulseColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  pulsesPerSecond: 3
+  shakeAmplitude: 0.05
+  cameraShakeAmplitude: 0.1
+  cameraShakeTime: 0.12
 --- !u!1 &226237552
 GameObject:
   m_ObjectHideFlags: 0
@@ -1399,6 +1423,7 @@ GameObject:
   - component: {fileID: 501389491}
   - component: {fileID: 501389490}
   - component: {fileID: 501389495}
+  - component: {fileID: 501389496}
   m_Layer: 6
   m_Name: Enemy_Soldier
   m_TagString: Untagged
@@ -1563,6 +1588,29 @@ MonoBehaviour:
   maxHealth: 30
   invulnerabilityTime: 0
   logDamage: 0
+--- !u!114 &501389496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 501389489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b04e34b0535224348a4ab07b6c22405a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReScriptum.Verdict.VerdictTarget
+  verdict: {fileID: 11400000, guid: 267fa53ac8d6d664abc1a6ecbcf50a04, type: 2}
+  trigger: 0
+  returnEncounter: 0
+  missionId: 
+  verdictEffect: 1
+  sprite: {fileID: 0}
+  pulseColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  pulsesPerSecond: 3
+  shakeAmplitude: 0.05
+  cameraShakeAmplitude: 0.1
+  cameraShakeTime: 0.12
 --- !u!1 &571719368
 GameObject:
   m_ObjectHideFlags: 0
@@ -1576,6 +1624,7 @@ GameObject:
   - component: {fileID: 571719372}
   - component: {fileID: 571719371}
   - component: {fileID: 571719370}
+  - component: {fileID: 571719374}
   m_Layer: 6
   m_Name: Enemy_2
   m_TagString: Untagged
@@ -1740,6 +1789,29 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &571719374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 571719368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b04e34b0535224348a4ab07b6c22405a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReScriptum.Verdict.VerdictTarget
+  verdict: {fileID: 11400000, guid: 267fa53ac8d6d664abc1a6ecbcf50a04, type: 2}
+  trigger: 0
+  returnEncounter: 0
+  missionId: 
+  verdictEffect: 1
+  sprite: {fileID: 0}
+  pulseColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  pulsesPerSecond: 3
+  shakeAmplitude: 0.05
+  cameraShakeAmplitude: 0.1
+  cameraShakeTime: 0.12
 --- !u!1 &602484801
 GameObject:
   m_ObjectHideFlags: 0
@@ -3029,6 +3101,7 @@ GameObject:
   - component: {fileID: 1090312421}
   - component: {fileID: 1090312420}
   - component: {fileID: 1090312419}
+  - component: {fileID: 1090312423}
   m_Layer: 6
   m_Name: Enemy_3
   m_TagString: Untagged
@@ -3193,6 +3266,29 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &1090312423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090312417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b04e34b0535224348a4ab07b6c22405a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReScriptum.Verdict.VerdictTarget
+  verdict: {fileID: 11400000, guid: 267fa53ac8d6d664abc1a6ecbcf50a04, type: 2}
+  trigger: 0
+  returnEncounter: 0
+  missionId: 
+  verdictEffect: 1
+  sprite: {fileID: 0}
+  pulseColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  pulsesPerSecond: 3
+  shakeAmplitude: 0.05
+  cameraShakeAmplitude: 0.1
+  cameraShakeTime: 0.12
 --- !u!1 &1183155101
 GameObject:
   m_ObjectHideFlags: 0
@@ -4245,6 +4341,65 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1921527470
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1921527473}
+  - component: {fileID: 1921527472}
+  - component: {fileID: 1921527471}
+  m_Layer: 0
+  m_Name: VerdictManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1921527471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921527470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 776032bf1bf93da41a89bc7a77405ca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReScriptum.Verdict.VerdictUI
+  inputDelay: 0.4
+  sortingOrder: 250
+--- !u!114 &1921527472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921527470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e315ddcdd2155194893e0b35859e1255, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReScriptum.Verdict.VerdictManager
+--- !u!4 &1921527473
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921527470}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 133.3751, y: -2.02451, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1951666891
 GameObject:
   m_ObjectHideFlags: 0
@@ -4720,3 +4875,4 @@ SceneRoots:
   - {fileID: 1650145023}
   - {fileID: 2044482738}
   - {fileID: 652659645}
+  - {fileID: 1921527473}
